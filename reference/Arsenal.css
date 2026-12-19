@@ -1,0 +1,88 @@
+.arsenal {
+  --tw: 168px;
+  --th: 52px;
+  position: relative;
+  height: 100vh;               /* ScrollTrigger adds the pin spacer; never set a tall height here */
+  background: var(--black, #0a0a0a);
+  color: var(--bone, #f4efe6);
+  overflow: clip;
+}
+.arsenal__stage {
+  position: absolute;
+  inset: 0;
+  overflow: clip;              /* clipping lives HERE (perspective parent), never on the 3D elements below */
+  /* perspective is set from JS (createHelix.measure) */
+}
+.arsenal__helix {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;   /* keep overflow/opacity/filter OFF this element and the tiles */
+  transform: rotateX(-12deg);     /* camera looks slightly down so the orbit reads as ellipses */
+}
+.arsenal__tile {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--tw);
+  height: var(--th);
+  margin: calc(var(--th) / -2) 0 0 calc(var(--tw) / -2);
+  transform-style: preserve-3d;   /* never put opacity/filter/overflow on the tile itself; opacity goes on the faces */
+  pointer-events: none;
+}
+.arsenal__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 18px;
+  border-radius: 16px;
+  background: rgba(236, 226, 204, 0.09);
+  border: 1px solid rgba(216, 195, 160, 0.28);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  opacity: 0;
+}
+.arsenal__face--back { transform: rotateY(180deg); }   /* two-sided card: text reads correctly from behind */
+.arsenal__label {
+  font: 400 22px/1 'Instrument Serif', Georgia, serif;
+  white-space: nowrap;
+}
+.arsenal__cat {
+  font: 400 9px/1 'JetBrains Mono', ui-monospace, monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sand, #d8c3a0);
+  opacity: 0.8;
+}
+.arsenal__head {
+  position: absolute;
+  top: clamp(96px, 13vh, 140px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  z-index: 200;
+  pointer-events: none;
+}
+.arsenal__head h2 { margin: 0; font: 400 clamp(40px, 5vw, 72px)/1 'Instrument Serif', serif; }
+.arsenal__head em { font-style: italic; color: var(--sand, #d8c3a0); }
+.arsenal__head p {
+  margin: 14px 0 0;
+  font: 400 11px/1 'JetBrains Mono', ui-monospace, monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--stone, #8d867a);
+}
+@media (max-width: 760px) {
+  .arsenal { --tw: 136px; --th: 46px; }
+  .arsenal__label { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arsenal { height: auto; min-height: 100vh; padding: 220px 5vw 80px; }
+  .arsenal__stage { position: static; }
+  .arsenal__helix { position: static; transform: none; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .arsenal__tile { position: static; margin: 0; transform: none !important; }
+  .arsenal__face { position: static; opacity: 1; }
+  .arsenal__face--back { display: none; }
+}

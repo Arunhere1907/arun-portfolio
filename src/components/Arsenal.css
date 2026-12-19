@@ -1,162 +1,88 @@
 .arsenal {
-  background: var(--black);
-  min-height: 100vh;
+  --tw: 168px;
+  --th: 52px;
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  height: 100vh;               /* ScrollTrigger adds the pin spacer; never set a tall height here */
+  background: var(--black, #0a0a0a);
+  color: var(--bone, #f4efe6);
+  overflow: clip;
 }
-
-.arsenal-content {
-  max-width: var(--max-width);
-  width: 100%;
-  padding: 2rem;
-  position: relative;
-  z-index: 1;
+.arsenal__stage {
+  position: absolute;
+  inset: 0;
+  overflow: clip;              /* clipping lives HERE (perspective parent), never on the 3D elements below */
+  /* perspective is set from JS (createHelix.measure) */
 }
-
-.arsenal-header {
-  text-align: center;
-  margin-bottom: 2rem;
-  position: relative;
-  z-index: 10;
+.arsenal__helix {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;   /* keep overflow/opacity/filter OFF this element and the tiles */
+  transform: rotateX(-12deg);     /* camera looks slightly down so the orbit reads as ellipses */
 }
-
-.arsenal-heading {
-  font-size: clamp(2.5rem, 5vw, 4rem);
-  color: var(--bone);
-  margin-bottom: 0.75rem;
-  position: relative;
-}
-
-.arsenal-heading::before {
-  content: '04 / ';
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  color: var(--stone);
-  display: block;
-  margin-bottom: 1rem;
-  letter-spacing: 0.1em;
-}
-
-.arsenal-heading em {
-  font-style: italic;
-  color: var(--sand);
-}
-
-.arsenal-caption {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--stone);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.arsenal-spiral {
-  position: relative;
-  width: 100%;
-  height: 60vh;
-  perspective: 1200px;
-  transform-style: preserve-3d;
-}
-
-.arsenal-tile {
+.arsenal__tile {
   position: absolute;
   left: 50%;
   top: 50%;
-  transform-style: preserve-3d;
-  will-change: transform, opacity;
-  transition: transform 0.3s ease;
-  backface-visibility: hidden;
+  width: var(--tw);
+  height: var(--th);
+  margin: calc(var(--th) / -2) 0 0 calc(var(--tw) / -2);
+  transform-style: preserve-3d;   /* never put opacity/filter/overflow on the tile itself; opacity goes on the faces */
+  pointer-events: none;
 }
-
-.arsenal-tile-content {
-  padding: 1rem 2rem;
-  background: rgba(236, 226, 204, 0.06);
-  border: 1px solid rgba(216, 195, 160, 0.22);
-  border-radius: 20px;
-  color: var(--bone);
-  font-weight: 500;
-  white-space: nowrap;
-  backdrop-filter: blur(8px);
-  transform: translateX(-50%) translateY(-50%);
+.arsenal__face {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.arsenal-tile-name {
-  font-size: 1rem;
-}
-
-.arsenal-tile-cat {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  color: var(--stone);
-  opacity: 0.7;
-  letter-spacing: 0.05em;
-}
-
-.arsenal-tile:hover .arsenal-tile-content {
-  transform: translateX(-50%) translateY(-50%) translateZ(8px);
-  box-shadow: 0 8px 24px rgba(216, 195, 160, 0.2);
-}
-
-/* Reduced motion fallback */
-.arsenal-static {
-  min-height: auto;
-  padding: var(--section-padding) 2rem;
-}
-
-.arsenal-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 1rem;
-  max-width: 1000px;
-  margin: 0 auto;
-}
-
-.arsenal-tile-static {
-  padding: 1.5rem 1rem;
-  background: var(--card);
-  border: 1px solid var(--card-border);
+  justify-content: center;
+  gap: 4px;
+  padding: 0 18px;
   border-radius: 16px;
-  color: var(--sand);
-  font-weight: 500;
+  background: rgba(236, 226, 204, 0.09);
+  border: 1px solid rgba(216, 195, 160, 0.28);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  opacity: 0;
+}
+.arsenal__face--back { transform: rotateY(180deg); }   /* two-sided card: text reads correctly from behind */
+.arsenal__label {
+  font: 400 22px/1 'Instrument Serif', Georgia, serif;
+  white-space: nowrap;
+}
+.arsenal__cat {
+  font: 400 9px/1 'JetBrains Mono', ui-monospace, monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sand, #d8c3a0);
+  opacity: 0.8;
+}
+.arsenal__head {
+  position: absolute;
+  top: clamp(96px, 13vh, 140px);
+  left: 0;
+  right: 0;
   text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.25rem;
+  z-index: 200;
+  pointer-events: none;
 }
-
-.arsenal-tile-static .arsenal-tile-name {
-  font-size: 1rem;
+.arsenal__head h2 { margin: 0; font: 400 clamp(40px, 5vw, 72px)/1 'Instrument Serif', serif; }
+.arsenal__head em { font-style: italic; color: var(--sand, #d8c3a0); }
+.arsenal__head p {
+  margin: 14px 0 0;
+  font: 400 11px/1 'JetBrains Mono', ui-monospace, monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--stone, #8d867a);
 }
-
-.arsenal-tile-static .arsenal-tile-cat {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  color: var(--stone);
-  opacity: 0.7;
+@media (max-width: 760px) {
+  .arsenal { --tw: 136px; --th: 46px; }
+  .arsenal__label { font-size: 19px; }
 }
-
-@media (max-width: 768px) {
-  .arsenal-spiral {
-    height: 50vh;
-  }
-
-  .arsenal-tile-content {
-    padding: 0.75rem 1.5rem;
-  }
-
-  .arsenal-tile-name {
-    font-size: 0.9rem;
-  }
-
-  .arsenal-grid {
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  }
+@media (prefers-reduced-motion: reduce) {
+  .arsenal { height: auto; min-height: 100vh; padding: 220px 5vw 80px; }
+  .arsenal__stage { position: static; }
+  .arsenal__helix { position: static; transform: none; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .arsenal__tile { position: static; margin: 0; transform: none !important; }
+  .arsenal__face { position: static; opacity: 1; }
+  .arsenal__face--back { display: none; }
 }

@@ -60,6 +60,7 @@
   height: 2px;
   background: var(--sand);
   pointer-events: none;
+  transform-origin: left;
 }
 
 .nav-resume {

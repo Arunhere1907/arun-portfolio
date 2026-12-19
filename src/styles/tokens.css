@@ -1,0 +1,52 @@
+:root {
+  /* Colors v2 */
+  --black: #0a0a0a;
+  --ink: #14110d;
+  --card: #15120e;
+  --card-border: rgba(216, 195, 160, 0.14);
+  
+  --parchment: #ece2cc;
+  --sand: #d8c3a0;
+  --sand-deep: #b99d72;
+  --bone: #f4efe6;
+  --bronze: #b8793a;
+  
+  --text-secondary-light: #6b5d47;
+  --stone: #8d867a;
+
+  /* Typography */
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Spacing - 8pt scale */
+  --max-width: 1280px;
+  --section-padding: clamp(80px, 12vh, 160px);
+  --gap-xs: 0.5rem;
+  --gap-sm: 1rem;
+  --gap-md: 2rem;
+  --gap-lg: 4rem;
+  --gap-xl: 6rem;
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 0.3s;
+  --duration-mid: 0.6s;
+  --duration-reveal: 0.9s;
+
+  /* Layout */
+  --nav-height: 80px;
+  --rounded-corner: 48px;
+
+  /* Animations */
+  --marquee-duration: 18s;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --section-padding: clamp(60px, 10vh, 120px);
+    --rounded-corner: 32px;
+    --nav-height: 64px;
+  }
+}

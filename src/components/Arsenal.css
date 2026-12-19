@@ -1,5 +1,5 @@
 .arsenal {
-  --tw: 168px;
+  --tw-min: 168px;
   --th: 52px;
   position: relative;
   height: 100vh;               /* ScrollTrigger adds the pin spacer; never set a tall height here */
@@ -23,6 +23,8 @@
   position: absolute;
   left: 50%;
   top: 50%;
+  font-size: 22px;
+  --tw: max(var(--tw-min), calc(var(--chars, 0) * 0.5em + 40px));
   width: var(--tw);
   height: var(--th);
   margin: calc(var(--th) / -2) 0 0 calc(var(--tw) / -2);
@@ -75,7 +77,8 @@
   color: var(--stone, #8d867a);
 }
 @media (max-width: 760px) {
-  .arsenal { --tw: 136px; --th: 46px; }
+  .arsenal { --tw-min: 136px; --th: 46px; }
+  .arsenal__tile { font-size: 19px; }
   .arsenal__label { font-size: 19px; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { nav } from '../content';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './Nav.css';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function Nav() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -11,39 +14,93 @@ export function Nav() {
   const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    const ids = ['home', 'about', 'projects', 'stats', 'arsenal', 'contact'];
+
+    function pickActive() {
+      const line = window.innerHeight * 0.35;
+      let active = 'home'; // default must be home
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= line) active = id;
+      }
+      return active;
+    }
+
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
 
       // Update active section
-      const sections = nav.links.map((link) => link.href.substring(1));
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const element = document.getElementById(sections[i]);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          if (rect.top <= 150) {
-            setActiveSection(sections[i]);
-            break;
-          }
-        }
+      const newActive = pickActive();
+      setActiveSection((prev) => (prev !== newActive ? newActive : prev));
+    };
+
+    // rAF-throttled scroll handler
+    let rafId: number | null = null;
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(() => {
+          handleScroll();
+          rafId = null;
+        });
       }
     };
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    // Initial check
+    handleScroll();
+
+    // Listen to Lenis scroll event if available
+    const lenis = (window as typeof window & { lenis?: { on: (event: string, cb: () => void) => void; off: (event: string, cb: () => void) => void } }).lenis;
+    if (lenis) {
+      lenis.on('scroll', onScroll);
+    } else {
+      window.addEventListener('scroll', onScroll, { passive: true });
+    }
+
+    // Listen to resize
+    window.addEventListener('resize', handleScroll);
+
+    // Listen to ScrollTrigger refresh
+    const refreshHandler = () => handleScroll();
+    ScrollTrigger.addEventListener('refresh', refreshHandler);
+
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (lenis) {
+        lenis.off('scroll', onScroll);
+      } else {
+        window.removeEventListener('scroll', onScroll);
+      }
+      window.removeEventListener('resize', handleScroll);
+      ScrollTrigger.removeEventListener('refresh', refreshHandler);
+    };
   }, []);
 
   useEffect(() => {
-    const activeLink = navRef.current?.querySelector(`[href="#${activeSection}"]`) as HTMLElement;
-    if (activeLink && underlineRef.current) {
-      const left = activeLink.offsetLeft;
-      const width = activeLink.offsetWidth;
-      gsap.to(underlineRef.current, {
-        x: left,
-        width,
-        duration: 0.3,
-        ease: 'power2.out',
-      });
-    }
+    const updateUnderline = () => {
+      const activeLink = navRef.current?.querySelector(`[href="#${activeSection}"]`) as HTMLElement;
+      if (activeLink && underlineRef.current) {
+        const left = activeLink.offsetLeft;
+        const width = activeLink.offsetWidth;
+        gsap.to(underlineRef.current, {
+          x: left,
+          width,
+          duration: 0.3,
+          ease: 'power2.out',
+        });
+      }
+    };
+
+    updateUnderline();
+
+    // Re-measure on resize
+    window.addEventListener('resize', updateUnderline);
+
+    // Re-measure after fonts are ready
+    document.fonts.ready.then(updateUnderline);
+
+    return () => {
+      window.removeEventListener('resize', updateUnderline);
+    };
   }, [activeSection]);
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {

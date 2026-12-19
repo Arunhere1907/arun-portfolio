@@ -53,6 +53,7 @@ export default function Arsenal({ tiles }: { tiles: ArsenalTile[] }) {
             <div
               key={t.label}
               className="arsenal__tile"
+              style={{ '--chars': t.label.length } as React.CSSProperties}
               ref={(el) => {
                 tileEls.current[i] = el
               }}
